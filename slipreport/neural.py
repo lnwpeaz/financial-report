@@ -8,12 +8,9 @@ import sys
 from .extract import (AMOUNT_LABEL, FEE_LABEL, NOTE_LABELS, amount_values,
                       clean_party_line, compact, detect_site, is_account, is_bank,
                       is_party_line, label_pattern, parse_amount, parse_date, parse_slip)
+from .site_catalog import DEFAULT_SITES
 
 MODEL_FILES = ("ch_PP-OCRv5_det_mobile.onnx", "th_PP-OCRv5_rec_mobile.onnx")
-# Names supplied as examples by the user; these only match memo/caption regions.
-# Unknown site codes remain literal codes, never mapped to a guessed full name.
-DEFAULT_SITES = [{"name": "สยาม", "aliases": ["SI"]}, {"name": "นนท์", "aliases": []},
-                 {"name": "หัวหิน", "aliases": []}]
 NOTE_START = re.compile(r"^\s*(?:" + "|".join(label_pattern(s) for s in NOTE_LABELS) + r")[\s:：\-]*(.*)$", re.I)
 
 

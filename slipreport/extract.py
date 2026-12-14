@@ -233,6 +233,12 @@ def detect_site(text, rules):
     text = re.sub("ํ\\s*า", "ำ", text.replace("\u200b", ""))
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     word = r"A-Za-z0-9_\u0e00-\u0e7f"
+    # Thai OCR can drop the space between an expense label and a site. Only
+    # restore that boundary after known context words, not inside arbitrary names.
+    contexts = "|".join(label_pattern(value) for value in [
+        "งาน", "ไซต์", "ไซท์", "ซื้อสี", "ซื้อวัสดุ", "ซื้อของ", "ซื้ออุปกรณ์",
+        "ค่าวัสดุ", "ค่าของ", "ค่าแรง", "ค่าซ่อม", "ค่าอุปกรณ์",
+    ])
 
     def matching_names(value):
         matches = []
@@ -246,7 +252,11 @@ def detect_site(text, rules):
                     pattern = r"[ \t]*".join(re.escape(c) for c in alias if not c.isspace())
                 else:
                     pattern = re.escape(alias).replace(r"\ ", r"[ \t]+")
-                if re.search(rf"(?<![{word}])(?:{pattern})(?![{word}])", value, re.I):
+                contextual = re.sub(
+                    rf"(?<![{word}])({contexts})(?=(?:{pattern})(?![{word}]))",
+                    r"\1 ", value, flags=re.I,
+                )
+                if re.search(rf"(?<![{word}])(?:{pattern})(?![{word}])", contextual, re.I):
                     matches.append(rule["name"])
                     break
         return list(dict.fromkeys(matches))

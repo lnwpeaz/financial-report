@@ -797,7 +797,7 @@ class App(tk.Tk):
                 save_sites(self.root_path, rules)
                 self.site_combo["values"] = [r["name"] for r in rules]
                 for slip in self.slips.values():
-                    if not slip.reviewed and not slip.site:
+                    if not slip.reviewed and not slip.site and "site" not in slip.manual_fields:
                         slip.site, _ = detect_site(slip.raw_text, rules)
                         save_draft(self.root_path, slip)
                 self.refresh()

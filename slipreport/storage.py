@@ -67,11 +67,34 @@ def initialize(root):
     sites = root / "sites.json"
     defaults_marker = root / ".slipreport" / "sites-v13-initialized"
     if not sites.exists() or (not defaults_marker.exists() and sites.read_text(encoding="utf-8-sig").strip()=="[]"):
-        from .neural import DEFAULT_SITES
-        sites.write_text(json.dumps(DEFAULT_SITES,ensure_ascii=False,indent=2), encoding="utf-8")
+        from .site_catalog import DEFAULT_SITES
+        save_sites(root, DEFAULT_SITES)
     defaults_marker.touch(exist_ok=True)
+    upgrade_site_catalog(root)
     with db(root) as conn:
         conn.execute("CREATE TABLE IF NOT EXISTS drafts (hash TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+
+
+def upgrade_site_catalog(root):
+    """Add the 1.4.1 sites once; never restore sites removed after this update."""
+    root = Path(root)
+    marker = root / ".slipreport" / "sites-v141-final-initialized"
+    if marker.exists():
+        return
+    from .site_catalog import add_missing_sites, correct_preview_site
+    with FileLock(root / ".slipreport" / "sites-upgrade.lock"):
+        if marker.exists():
+            return
+        previous = read_sites(root)
+        preview = root / ".slipreport" / "sites-v141-initialized"
+        updated = correct_preview_site(previous) if preview.exists() else add_missing_sites(previous)
+        if updated != previous:
+            folder = root / ".slipreport" / "sites-backups"
+            folder.mkdir(exist_ok=True)
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+            shutil.copy2(root / "sites.json", folder / f"sites-before-1.4.1-{stamp}.json")
+            save_sites(root, updated)
+        marker.touch()
 
 
 @contextmanager

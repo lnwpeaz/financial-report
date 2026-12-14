@@ -46,6 +46,25 @@ def test_site_alias_and_no_site_from_person_name():
     assert parse_records(kplus('WE contractor งวด2'),990,1360).site==''
 
 
+@pytest.mark.parametrize('memo, expected', [
+    ('ซื้อสี แค้มป์', 'แค้มป์'),
+    ('ซื้อสี แคมป์', 'แค้มป์'),
+    ('ตึก ซื้อวัสดุ', 'ตึก'),
+    ('ซื้อสีตึก', 'ตึก'),
+    ('ซื้อสี หนองแขม', 'หนองแขม'),
+    ('รรประชาบำรุง ค่าซ่อม', 'รรประชาบำรุง'),
+    ('รร. ประชาบำรุง ค่าซ่อม', 'รรประชาบำรุง'),
+    ('ร.ร.ประชาบำรุง ค่าซ่อม', 'รรประชาบำรุง'),
+    ('โรงเรียนประชาบำรุง ซื้อสี', 'รรประชาบำรุง'),
+    ('ซื้อสีโรงเรียนประชาบำรุง', 'รรประชาบำรุง'),
+    ('ซื้อวัสดุหนองแขม', 'หนองแขม'),
+    ('ซื้อสี วิเชียร', 'วิเชียร'),
+    ('ซื้อสี งานห้วยขวาง', 'ห้วยขวาง'),
+])
+def test_additional_sites_from_bank_slip_memos(memo, expected):
+    assert parse_records(kplus(memo),990,1360).site == expected
+
+
 def test_floating_site_outside_parties_and_duplicate_mark_box():
     records=kplus('ซื้อสี')
     records[-1]=row('นนท์',50,1280)

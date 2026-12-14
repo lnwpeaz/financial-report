@@ -96,7 +96,7 @@ def scan(root, emit=lambda *_: None, cancel=None, reader=recognize, reprocess=Fa
                     emit("draft", slip)
                     continue
                 # Preserve manual edits; only retry matching a previously empty site.
-                if not slip.site and not slip.reviewed:
+                if not slip.site and not slip.reviewed and "site" not in slip.manual_fields:
                     site, _ = detect_site(slip.raw_text, rules)
                     slip.site = site
                 save_draft(root, slip)

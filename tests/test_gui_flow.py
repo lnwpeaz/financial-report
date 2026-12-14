@@ -18,6 +18,7 @@ def test_real_ocr_review_blank_site_export_and_rescan(tmp_path, monkeypatch):
     monkeypatch.setattr(gui.messagebox, "showerror", lambda *a, **k: errors.append(a))
     app = gui.App(tmp_path)
     app.withdraw()
+    assert all(name in app.site_combo["values"] for name in ["แค้มป์", "ตึก", "หนองแขม", "รรประชาบำรุง", "วิเชียร", "ห้วยขวาง"])
 
     def wait_idle():
         deadline = time.monotonic() + 15

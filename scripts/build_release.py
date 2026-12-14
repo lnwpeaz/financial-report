@@ -68,7 +68,7 @@ def main():
         shutil.copy2(ROOT / "dist" / "SlipToExcel.exe", exe_target)
     except PermissionError:
         # The user's old app may still be open. Do not terminate it or lose edits.
-        exe_target = release / "SlipToExcel-1.4.exe"
+        exe_target = release / "SlipToExcel-1.4.1.exe"
         shutil.copy2(ROOT / "dist" / "SlipToExcel.exe", exe_target)
         print(f"Old app is in use. New app ready at: {exe_target}")
     shutil.copy2(ROOT / "คู่มือการใช้งาน.txt", release / "คู่มือการใช้งาน.txt")
@@ -90,7 +90,7 @@ def main():
     shutil.copy2(ROOT/'vendor/neural-ocr/models.json',licenses/'neural-models.json')
     for source in (ROOT/'vendor/neural-ocr').glob('*LICENSE*'):
         shutil.copy2(source,licenses/source.name)
-    manifest = {"version": "1.4.0", "platform": "Windows x64", "python": sys.version, "packages": {p: importlib.metadata.version(p) for p in ["Pillow", "openpyxl", "pytesseract", "pyinstaller", "rapidocr", "onnxruntime", "numpy", "opencv-python-headless"]}, "ocr_files": dlls, "neural_models":json.loads((ROOT/'vendor/neural-ocr/models.json').read_text()), "exe_sha256": hashlib.file_digest(exe_target.open("rb"), "sha256").hexdigest()}
+    manifest = {"version": "1.4.1", "platform": "Windows x64", "python": sys.version, "packages": {p: importlib.metadata.version(p) for p in ["Pillow", "openpyxl", "pytesseract", "pyinstaller", "rapidocr", "onnxruntime", "numpy", "opencv-python-headless"]}, "ocr_files": dlls, "neural_models":json.loads((ROOT/'vendor/neural-ocr/models.json').read_text()), "exe_sha256": hashlib.file_digest(exe_target.open("rb"), "sha256").hexdigest()}
     (release / "build-manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     # Explicit allowlist: never package slips, workbooks, cached OCR, or user settings.
     archive = ROOT / "release" / "SlipToExcel-Windows-x64.zip"
